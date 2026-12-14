@@ -1,13 +1,14 @@
 "use client";
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, LogOut, Menu, UserRound, X, LayoutDashboard, Wrench } from "lucide-react";
+import { ChevronDown, LogOut, Menu, X, LayoutDashboard, Wrench } from "lucide-react";
 import { cn } from "cn";
 import ThemeToggle from "./theme-toggle";
 import { signOut, useSession } from "@/lib/auth-client";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api";
+import Avatar from "@/components/ui/avatar";
 
 const links = [
   { label: "Home", href: "/" },
@@ -67,9 +68,7 @@ export default function Navbar() {
                 <span className="inline-flex items-center gap-1.5"><LayoutDashboard className="size-4" /> Dashboard</span>
               </Link>
               <button type="button" onClick={() => setMenuOpen(v => !v)} aria-expanded={menuOpen} aria-haspopup="menu" className="flex items-center gap-2 rounded-full border border-border py-1 pr-2.5 pl-1 transition-colors hover:bg-muted dark:border-white/15 dark:hover:bg-white/10">
-                {session.user.image
-                  ? <img src={session.user.image} alt={session.user.name} width={32} height={32} className="size-8 rounded-full object-cover" />
-                  : <span className="grid size-8 place-items-center rounded-full bg-brand/20 text-forest dark:text-brand"><UserRound className="size-4" /></span>}
+                <Avatar src={session.user.image} name={session.user.name} email={session.user.email} className="size-8 text-xs" />
                 <ChevronDown className={cn("size-4 text-muted-foreground transition-transform", menuOpen && "rotate-180")} />
               </button>
               {menuOpen && (

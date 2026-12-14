@@ -6,6 +6,7 @@ import { LayoutDashboard, CalendarClock, Heart, UserRound, PlusCircle, Boxes, Ha
 import { useSession } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/api";
 import { cn } from "cn";
+import Avatar from "@/components/ui/avatar";
 
 type Nav = { label: string; href: string; icon: React.ElementType; roles: string[] };
 const NAV: Nav[] = [
@@ -49,9 +50,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const sidebar = (
     <nav aria-label="Dashboard" className="flex h-full flex-col gap-1 rounded-3xl bg-forest p-4 text-white dark:bg-card dark:ring-1 dark:ring-white/10">
       <div className="mb-4 flex items-center gap-3 rounded-2xl bg-white/8 p-3.5 ring-1 ring-white/10 dark:bg-white/5">
-        {session?.user?.image
-          ? <img src={session.user.image} alt="" className="size-11 rounded-full object-cover ring-2 ring-brand/60" />
-          : <span className="grid size-11 place-items-center rounded-full bg-brand font-display text-sm font-black text-forest">{(session?.user?.name || "?").split(" ").map(x => x[0]).slice(0, 2).join("")}</span>}
+        <Avatar src={session?.user?.image} name={session?.user?.name} email={session?.user?.email} className="size-11 text-sm ring-2 ring-brand/60" />
         <div className="min-w-0">
           <p className="truncate font-display text-sm font-bold">{session?.user?.name}</p>
           <p className="truncate text-xs text-white/60">{session?.user?.email}</p>

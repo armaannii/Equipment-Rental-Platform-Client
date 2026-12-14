@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { apiFetch, fmtDate } from "@/lib/api";
 import { Badge, Empty, TableWrap, thCls, tdCls } from "@/components/dashboard/shared";
+import Avatar from "@/components/ui/avatar";
 import Skeleton from "@/components/ui/skeleton";
 
 interface U { _id: string; name?: string; email?: string; role?: string; image?: string; createdAt?: string }
@@ -21,7 +22,7 @@ export default function AdminUsers() {
     <TableWrap><thead><tr>{["User", "Email", "Role", "Registered", "Change Role"].map(h => <th key={h} className={thCls}>{h}</th>)}</tr></thead>
       <tbody>{rows.map(u => (
         <tr key={u._id}>
-          <td className={tdCls}><span className="flex items-center gap-2">{u.image ? <img src={u.image} alt="" className="size-8 rounded-full object-cover" /> : null}<span className="font-bold">{u.name || "—"}</span></span></td>
+          <td className={tdCls}><span className="flex items-center gap-2"><Avatar src={u.image} name={u.name} email={u.email} className="size-8 text-[11px]" /><span className="font-bold">{u.name || "—"}</span></span></td>
           <td className={tdCls}>{u.email}</td><td className={tdCls}><Badge value={u.role || "customer"} /></td>
           <td className={tdCls}>{fmtDate(u.createdAt)}</td>
           <td className={tdCls}><select value={u.role || "customer"} onChange={e => changeRole(u._id, e.target.value)} className="h-9 rounded-full border border-input bg-white px-3 text-sm text-forest outline-none focus:ring-2 focus:ring-brand/50 dark:bg-transparent dark:text-white" aria-label={`Change role for ${u.email}`}>
