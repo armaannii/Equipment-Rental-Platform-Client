@@ -49,7 +49,7 @@ export default function AddEquipment() {
         {field("Equipment Name", "name", { required: true })}
         <label className="block"><span className={lblCls}>Category *</span><select value={form.category} onChange={set("category")} className={inputCls}>{CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></label>
         {field("Location", "location", { required: true })}
-        {field("Rental Price ($)", "rentalPrice", { type: "number", required: true })}
+        {field("Rental Price (৳)", "rentalPrice", { type: "number", required: true })}
         <label className="block"><span className={lblCls}>Rental Type *</span><select value={form.rentalType} onChange={set("rentalType")} className={inputCls}>{RENTAL_TYPES.map(c => <option key={c}>{c}</option>)}</select></label>
         {field("Available Quantity", "availableQuantity", { type: "number", required: true })}
         {field("Condition", "condition")}

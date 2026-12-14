@@ -15,4 +15,15 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}, auth 
 }
 
 export const fmtDate = (d?: string) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "-");
-export const money = (n?: number) => `$${Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+/**
+ * Shared currency formatter — Bangladeshi Taka (BDT).
+ * Uses en-BD digit grouping with the ৳ symbol, e.g. ৳1,500.00.
+ * This is the ONLY place currency formatting is defined; use it everywhere
+ * instead of hardcoding symbols or toLocaleString options.
+ */
+const bdtNumber = new Intl.NumberFormat("en-BD", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+export const money = (n?: number) => `৳${bdtNumber.format(Number(n || 0))}`;
+export const formatCurrency = money;

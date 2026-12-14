@@ -1,6 +1,7 @@
 "use client";
 import type { ReactNode } from "react";
 import { cn } from "cn";
+import { money } from "@/lib/api";
 
 export function StatCard({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
@@ -28,9 +29,9 @@ export function MonthlyChart({ data }: { data?: Array<{ month: string; bookings:
         ))}
       </div>
       <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs text-muted-foreground sm:grid-cols-6">
-        {data.map(d => <div key={d.month}><p className="font-bold text-forest dark:text-white">{d.month}</p><p>${Number(d.revenue).toLocaleString()} rev</p></div>)}
+        {data.map(d => <div key={d.month}><p className="font-bold text-forest dark:text-white">{d.month}</p><p>{money(d.revenue)} rev</p></div>)}
       </div>
-      <p className="mt-2 text-[11px] text-muted-foreground">Bars = bookings (max {maxB}); revenue max ${maxR.toLocaleString()}. Hover a bar for details.</p>
+      <p className="mt-2 text-[11px] text-muted-foreground">Bars = bookings (max {maxB}); revenue max {money(maxR)}. Hover a bar for details.</p>
     </div>
   );
 }

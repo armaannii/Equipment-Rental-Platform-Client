@@ -19,7 +19,7 @@ export default function AdminPayments() {
           <td className={tdCls}><span className="break-all text-xs">{String(p.bookingId || "")}</span></td>
           <td className={tdCls}><span className="break-all text-xs">{p.checkoutSessionId}</span></td>
           <td className={tdCls}><span className="break-all text-xs">{p.paymentIntentId || "—"}</span></td>
-          <td className={tdCls}>{money(p.amount)}</td><td className={tdCls}>{(p.currency || "usd").toUpperCase()}</td>
+          <td className={tdCls}>{money(p.amount)}</td><td className={tdCls}>{(p.currency || "bdt").toUpperCase()}</td>
           <td className={tdCls}><Badge value={p.status} /></td><td className={tdCls}>{fmtDate(p.createdAt)}</td>
         </tr>))}
       </tbody></TableWrap>
