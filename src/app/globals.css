@@ -1,0 +1,188 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@plugin "daisyui";
+
+/* HeroUI assumes --muted is a muted *text* colour, but this palette uses it
+   as a light surface. Point HeroUI's text tokens at the readable foreground so
+   descriptions and empty-field placeholders stay visible. */
+:root,
+.dark {
+  --field-placeholder: var(--muted-foreground);
+}
+
+.description {
+  color: var(--muted-foreground);
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Tumi Ami Amra — design tokens (inspired by re-cycle.org palette)
+   brand: lime, forest: deep teal, night: near-black teal, mist: light bg
+--------------------------------------------------------------------------- */
+:root {
+  --background: #fbfaf7;
+  --foreground: #1c2733;
+  --card: #ffffff;
+  --card-foreground: #14213d;
+  --popover: #ffffff;
+  --popover-foreground: #14213d;
+  --primary: #f5a400;
+  --primary-foreground: #14213d;
+  --secondary: #dbe4f0;
+  --secondary-foreground: #14213d;
+  --muted: #f1efe9;
+  --muted-foreground: #63707f;
+  --accent: #f5a400;
+  --accent-foreground: #14213d;
+  --destructive: #dc2626;
+  --border: #e3e0d8;
+  --input: #d8d3c8;
+  --ring: #f5a400;
+  --radius: 0.9rem;
+
+  --brand: #f5a400;
+  --brand-soft: #fbe3ae;
+  --forest: #14213d;
+  --night: #0b1626;
+  --mist: #f4f2ec;
+}
+
+.dark {
+  --background: #0b1626;
+  --foreground: #eef2f7;
+  --card: #12233c;
+  --card-foreground: #eef2f7;
+  --popover: #12233c;
+  --popover-foreground: #eef2f7;
+  --primary: #f5a400;
+  --primary-foreground: #14213d;
+  --secondary: #1c3255;
+  --secondary-foreground: #eef2f7;
+  --muted: #16283f;
+  --muted-foreground: #9fb0c3;
+  --accent: #f5a400;
+  --accent-foreground: #14213d;
+  --destructive: #f87171;
+  --border: #243a5c;
+  --input: #2b4568;
+  --ring: #f5a400;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-forest: var(--forest);
+  --color-night: var(--night);
+  --color-mist: var(--mist);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-display: var(--font-dm-sans);
+  --font-sans: var(--font-dm-sans);
+  --font-heading: var(--font-rubik);
+  --font-mono: var(--font-geist-mono);
+  --font-sans--font-feature-settings: normal;
+  --font-sans--font-variation-settings: normal;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  @media (min-width: 48rem) {
+    body {
+      font-size: 17px;
+    }
+  }
+}
+
+/* Display headings: DM Sans, sentence case, tight tracking (marketplace style) */
+@utility font-display {
+  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+}
+@utility heading-caps {
+  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+/* Soft marketplace card surface (replaces hard offset shadows) */
+@utility card-soft {
+  border-radius: 1.1rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(20 33 61 / 0.05), 0 10px 28px -14px rgb(20 33 61 / 0.18);
+}
+@utility shadow-soft {
+  box-shadow: 0 1px 2px rgb(20 33 61 / 0.05), 0 12px 32px -12px rgb(20 33 61 / 0.22);
+}
+
+/* Hero ticker strip */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Reveal-on-scroll helper (activated by IntersectionObserver) */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
