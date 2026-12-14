@@ -62,13 +62,13 @@ function SignUpForm() {
           </div>
           <p className="mt-1 text-xs text-muted-foreground">Google sign-up always creates a Customer account. Admin accounts can never be self-registered.</p>
         </div>
-        <TextField isRequired name="password" type={showPassword ? "text" : "password"} autoComplete="new-password" minLength={6} validate={v => v.length < 6 ? "Password must be at least 6 characters." : !/[A-Z]/.test(v) ? "At least one uppercase letter" : !/[a-z]/.test(v) ? "at least one lowercase letter" : null}>
+        <TextField isRequired name="password" type={showPassword ? "text" : "password"} autoComplete="new-password" minLength={6} validate={v => v.length < 6 ? "Password must be at least 6 characters." : !/[A-Z]/.test(v) ? "at least one uppercase letter" : !/[a-z]/.test(v) ? "at least one lowercase letter" : !/[0-9]/.test(v) ? "at least one number" : null}>
           <Label className={authFieldLabel}>Password</Label>
           <div className="relative">
             <Input placeholder="At least 6 characters" className={`${authFieldInput} pr-12`} value={password} onChange={e => setPassword(e.target.value)} />
             <PasswordToggle visible={showPassword} onToggle={() => setShowPassword(v => !v)} />
           </div>
-          <Description className="text-xs text-muted-foreground">Minimum 6 characters, at least one uppercase and one lowercase letter.</Description><FieldError />
+          <Description className="text-xs text-muted-foreground">Minimum 6 characters, at least one uppercase letter, one lowercase letter, and one number.</Description><FieldError />
         </TextField>
         <TextField isRequired name="confirmPassword" type={showConfirm ? "text" : "password"} autoComplete="new-password">
           <Label className={authFieldLabel}>Confirm password</Label>
