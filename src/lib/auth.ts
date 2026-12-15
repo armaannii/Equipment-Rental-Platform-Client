@@ -5,7 +5,7 @@ import { jwt } from "better-auth/plugins";
 import { APIError } from "better-auth/api";
 
 const client = new MongoClient(process.env.MONGODB_URL as string);
-const db = client.db(process.env.DB_NAME || "Rental_Platform_DB");
+const db = client.db("Rental_Platform_DB");
 
 export const auth = betterAuth({
   emailAndPassword: {
@@ -27,12 +27,11 @@ export const auth = betterAuth({
         const valid =
           password.length >= 6 &&
           /[A-Z]/.test(password) &&
-          /[a-z]/.test(password) &&
-          /[0-9]/.test(password);
+          /[a-z]/.test(password);
         if (!valid) {
           throw new APIError("BAD_REQUEST", {
             message:
-              "Password must be at least 6 characters and include at least one uppercase letter, one lowercase letter, and one number.",
+              "Password must be at least 6 characters and include at least one uppercase letter and one lowercase letter.",
           });
         }
       }

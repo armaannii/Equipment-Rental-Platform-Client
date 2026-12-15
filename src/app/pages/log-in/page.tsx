@@ -19,6 +19,7 @@ function LogInForm() {
   const redirect = params.get("redirect") || "/";
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setIsLoading(true);
     const data = Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string, string>;

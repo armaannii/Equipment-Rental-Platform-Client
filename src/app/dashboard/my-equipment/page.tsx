@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { apiFetch, fmtDate, money } from "@/lib/api";
-import type { Equipment } from "@/lib/type";
+import { CATEGORIES, RENTAL_TYPES, type Equipment } from "@/lib/type";
 import { Badge, Empty, TableWrap, thCls, tdCls, btnSm, btnDanger, inputCls, lblCls } from "@/components/dashboard/shared";
 import Skeleton from "@/components/ui/skeleton";
 
@@ -26,7 +26,7 @@ export default function MyEquipment() {
       toast.success("Updated (important changes need re-approval)"); setEditing(null); load();
     } catch (err) { toast.error(err instanceof Error ? err.message : "Update failed"); }
   }
-  const setE = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setEditing(ed => ed ? { ...ed, [k]: e.target.value } : ed);
+  const setE = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setEditing(ed => ed ? { ...ed, [k]: e.target.value } : ed);
 
   if (loading) return <Skeleton className="h-64 w-full" />;
   return (
@@ -40,8 +40,13 @@ export default function MyEquipment() {
             <label className="block"><span className={lblCls}>Rental Price</span><input type="number" value={editing.rentalPrice} onChange={setE("rentalPrice")} className={inputCls} /></label>
             <label className="block"><span className={lblCls}>Available Quantity</span><input type="number" value={editing.availableQuantity} onChange={setE("availableQuantity")} className={inputCls} /></label>
             <label className="block"><span className={lblCls}>Image URL</span><input value={editing.image || ""} onChange={setE("image")} className={inputCls} /></label>
-            <label className="block"><span className={lblCls}>Brand / Model</span><input value={editing.brand || ""} onChange={setE("brand")} className={inputCls} placeholder="Brand" /></label>
+            <label className="block"><span className={lblCls}>Category</span><select value={editing.category || ""} onChange={setE("category")} className={inputCls}>{CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></label>
+            <label className="block"><span className={lblCls}>Rental Type</span><select value={editing.rentalType || "Daily"} onChange={setE("rentalType")} className={inputCls}>{RENTAL_TYPES.map(c => <option key={c}>{c}</option>)}</select></label>
+            <label className="block"><span className={lblCls}>Condition</span><input value={editing.condition || ""} onChange={setE("condition")} className={inputCls} /></label>
+            <label className="block"><span className={lblCls}>Brand</span><input value={editing.brand || ""} onChange={setE("brand")} className={inputCls} placeholder="Brand" /></label>
+            <label className="block"><span className={lblCls}>Model</span><input value={editing.model || ""} onChange={setE("model")} className={inputCls} placeholder="Model" /></label>
             <label className="block sm:col-span-2"><span className={lblCls}>Description</span><textarea rows={3} value={editing.description || ""} onChange={setE("description")} className="w-full border-2 border-input bg-white px-3 py-2 text-sm dark:bg-transparent dark:text-white" /></label>
+            <label className="block sm:col-span-2"><span className={lblCls}>Rental Terms &amp; Conditions</span><textarea rows={3} value={editing.terms || ""} onChange={setE("terms")} className="w-full border-2 border-input bg-white px-3 py-2 text-sm dark:bg-transparent dark:text-white" /></label>
           </div>
           <div className="mt-4 flex gap-2">
             <button className={btnSm}>Save Changes</button>

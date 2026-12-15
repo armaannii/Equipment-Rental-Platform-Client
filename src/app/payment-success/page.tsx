@@ -28,7 +28,7 @@ function Inner() {
           if (found.paymentStatus === "paid") { setState("paid"); toast.success("Payment confirmed"); return; }
         }
       } catch { /* retry */ }
-      if (++tries < 6) setTimeout(poll, 2500); else setState(s => s === "loading" ? "pending" : s);
+      if (++tries < 12) setTimeout(poll, 2500); else setState(s => s === "loading" ? "pending" : s);
     };
     poll();
   }, [sessionId]);

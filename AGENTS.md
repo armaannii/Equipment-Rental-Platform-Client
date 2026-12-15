@@ -25,16 +25,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Architecture (non-obvious)
 
-- **Auth is Better Auth, not NextAuth**: server config in `src/lib/auth.ts` (MongoDB adapter, database `TumiAmiAmra`), catch-all route `src/app/api/auth/[...all]/route.ts`, client hooks exported from `src/lib/auth-client.ts`. In components use `useSession()` → `session.user.email / .name / .image`. There is no auth context provider.
-- **Page routes nest under `src/app/pages/`**, so URLs are `/pages/log-in`, `/pages/sign-up`, `/pages/create-event`. The navbar also links to `/events`, `/manage-events`, `/joined-events`, `/login`, which **do not exist yet** — don't assume they resolve.
-- **Forms use HeroUI** (`@heroui/react`: `Form`, `TextField`, `Input`, `Label`, `Button`) plus `buttonStyles()` from `src/lib/ui.ts` — the shadcn `src/components/ui/button.tsx` is unused by pages.
-- **No events backend yet**: the only API route is the auth catch-all; events are the static mock in `src/lib/sample-events.ts` (type `SampleEvent`). MongoDB is wired only for Better Auth.
-- Shared UI: `SectionHeading`, `Reveal`, `EventCard` in `src/components/ui/`; section patterns live in `src/components/sections/`. Navigation uses `Link` from `next/link` and `useRouter` from `next/navigation`.
-- Styling is neobrutalist: `border-2 border-forest`, hard offset shadows like `shadow-[6px_8px_0_0_var(--brand)]`, `heading-caps` Rubik headings. Design tokens (`--brand`, `--forest`, `--night`, `--mist`, `--secondary`) are defined in `globals.css`. Toasts use `react-hot-toast`.
+- **Auth is Better Auth, not NextAuth**: server config in `src/lib/auth.ts` (MongoDB adapter, database `Rental_Platform_DB` — must match the server's `DB_NAME`), catch-all route `src/app/api/auth/[...all]/route.ts`, client hooks exported from `src/lib/auth-client.ts`. In components use `useSession()` → `session.user.email / .name / .image`. There is no auth context provider. The `jwt()` plugin issues tokens the Express server verifies via JWKS (`src/lib/getClientToken.ts` → `authClient.token()`).
+- **Auth pages nest under `src/app/pages/`**, so URLs are `/pages/log-in` and `/pages/sign-up`. All other routes are top-level: `/`, `/equipment`, `/equipment/[id]`, `/about`, `/contact`, `/how-it-works`, `/dashboard/*`, `/payment-success`, `/payment-cancelled`. `src/proxy.ts` protects `/dashboard/*`; equipment details redirects to login client-side.
+- **Business data lives in the Express server** (`../Equipment-Rental-Platform-Server/index.js`), NOT in Next API routes — the only Next API route is the auth catch-all. Client calls go through `apiFetch` (`src/lib/api.ts`, adds the JWT) to `NEXT_PUBLIC_SERVER_URL`. Roles (`customer|owner|admin`) are enforced server-side (`verifyToken`/`verifyRenter`/`verifyOwner`/`verifyAdmin`) and mirrored in the dashboard layout.
+- **Forms use HeroUI** (`@heroui/react`: `Form`, `TextField`, `Input`, `Label`, `Button`) on auth pages plus `buttonStyles()` from `src/lib/ui.ts`; dashboard forms use plain inputs with `inputCls/lblCls` from `src/components/dashboard/shared.tsx`.
+- Shared UI: `SectionHeading`, `Reveal`, `EquipmentCard` (`src/components/equipment/`), `BookingModal`, dashboard `StatCard/MonthlyChart/Badge/TableWrap`. Navigation uses `Link` from `next/link` and `useRouter` from `next/navigation`.
+- Styling is a marketplace theme (amber `--brand`, navy `--forest/--night`): `heading-caps` Rubik headings, `shadow-soft` cards. Design tokens are defined in `globals.css`. Toasts use `react-hot-toast`. Currency is **USD everywhere** (`money()` in `src/lib/api.ts`) because Stripe charges USD. Animation: Framer Motion on the home page + CSS `Reveal` elsewhere.
 
 ## Gotchas
 
-- `.env*` is gitignored, but a local `.env` exists and is required for auth: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `MONGODB_URL`, `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET`. `RESEND_API_KEY` is commented out — `src/lib/email.ts` prints emails to the dev console instead of sending them. No CI workflows exist.
+- `.env*` is gitignored, but a local `.env` exists and is required for auth: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `MONGODB_URL`, `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET`, `NEXT_PUBLIC_SERVER_URL`. See `.env.example`. The **server** additionally requires `STRIPE_WEBHOOK_SECRET` or payments never confirm. No CI workflows exist.
 - Keep the managed blocks between `<!-- BEGIN:nextjs-* -->` / `<!-- END:... -->` markers verbatim; `next dev` re-adds them if removed. Besides the rules block above, `experimental.agentFeedback: true` can add a `nextjs-agent-feedback` block.
 
 <!-- BEGIN:nextjs-agent-feedback -->

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { apiFetch } from "@/lib/api";
-import { useSession } from "@/lib/auth-client";
+import { authClient, useSession } from "@/lib/auth-client";
 import { inputCls, lblCls } from "@/components/dashboard/shared";
 import Avatar from "@/components/ui/avatar";
 
@@ -17,7 +17,14 @@ export default function ProfilePage() {
   }, []);
   async function save(e: React.FormEvent) {
     e.preventDefault(); setSaving(true);
-    try { const u = await apiFetch<Me>("/users/me", { method: "PATCH", body: JSON.stringify(form) }); setMe(u); toast.success("Profile updated"); }
+    try {
+      const u = await apiFetch<Me>("/users/me", { method: "PATCH", body: JSON.stringify(form) });
+      setMe(u);
+      // Keep the Better Auth session (navbar/dashboard avatar & name) in sync
+      // with the API profile; failure here is non-fatal (API copy is saved).
+      try { await authClient.updateUser({ name: form.name, image: form.image || undefined }); } catch { /* session refreshes on next sign-in */ }
+      toast.success("Profile updated");
+    }
     catch (err) { toast.error(err instanceof Error ? err.message : "Update failed"); }
     finally { setSaving(false); }
   }

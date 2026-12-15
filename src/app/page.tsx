@@ -31,7 +31,7 @@ const WHY = [
   { icon: ShieldCheck, title: "Verified listings", text: "Every item is reviewed and approved before it appears publicly. No mystery gear, no surprises." },
   { icon: CalendarCheck, title: "Live, per-date availability", text: "Inventory is checked against real overlapping bookings — units can't be double-booked." },
   { icon: CreditCard, title: "Secure Stripe payments", text: "You're charged through Stripe Checkout and confirmed only after webhook verification." },
-  { icon: BadgeDollarSign, title: "Transparent pricing", text: "One clear rule everywhere: Daily per day, Weekly per 7 days, Monthly per 30 days." },
+  { icon: BadgeDollarSign, title: "Affordable, transparent pricing", text: "One clear rule everywhere: Daily per day, Weekly per 7 days, Monthly per 30 days. Pick the rental period that fits your job — no hidden fees, no surprises." },
   { icon: Truck, title: "Delivery, coordinated", text: "Delivery details travel with your booking; track everything from My Rentals." },
   { icon: Clock, title: "Ready in minutes", text: "Search, book your dates, pay — most rentals are confirmed before your coffee cools." },
 ];
@@ -56,7 +56,7 @@ export default function Home() {
       try {
         const [f, r] = await Promise.all([
           fetch(`${API_URL}/equipment/featured`).then(x => x.ok ? x.json() : []),
-          fetch(`${API_URL}/equipment/recent`).then(x => x.ok ? x.json() : []),
+          fetch(`${API_URL}/equipment/recent?skip=6&limit=3`).then(x => x.ok ? x.json() : []),
         ]);
         setFeatured(Array.isArray(f) ? f.slice(0, 6) : []); setRecent(Array.isArray(r) ? r : []);
       } catch { /* empty states below */ } finally { setLoading(false); }
@@ -67,7 +67,7 @@ export default function Home() {
     e.preventDefault();
     const qs = new URLSearchParams();
     if (query.trim()) qs.set("search", query.trim());
-    if (location.trim()) qs.set("search", (query.trim() + " " + location.trim()).trim());
+    if (location.trim()) qs.set("location", location.trim());
     router.push(`/equipment${qs.toString() ? `?${qs}` : ""}`);
   }
 
@@ -236,8 +236,9 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading eyebrow="Loved by teams" title="What renters and owners say" />
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {REVIEWS.map(r => (
-              <figure key={r.name} className="flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-soft dark:border-white/10">
+            {REVIEWS.map((r, i) => (
+              <Reveal key={r.name} delay={i * 70}>
+              <figure className="flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-soft dark:border-white/10">
                 <div className="flex gap-0.5" aria-label={`${r.stars} out of 5 stars`}>{Array.from({ length: 5 }).map((_, i) => <Star key={i} className={cn("size-4", i < r.stars ? "fill-brand text-brand" : "text-muted-foreground/40")} />)}</div>
                 <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">“{r.text}”</blockquote>
                 <figcaption className="mt-5 flex items-center gap-3">
@@ -245,6 +246,7 @@ export default function Home() {
                   <span><span className="block font-display text-sm font-bold text-forest dark:text-white">{r.name}</span><span className="block text-xs text-muted-foreground">{r.role}</span></span>
                 </figcaption>
               </figure>
+              </Reveal>
             ))}
           </div>
         </div>

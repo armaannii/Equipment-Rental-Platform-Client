@@ -15,6 +15,7 @@ function Explorer() {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState(params.get("search") || "");
+  const [location, setLocation] = useState(params.get("location") || "");
   const [category, setCategory] = useState(params.get("category") || "");
   const [rentalType, setRentalType] = useState("");
   const [availability, setAvailability] = useState("");
@@ -26,6 +27,7 @@ function Explorer() {
     let cancelled = false;
     const qs = new URLSearchParams({ page: String(page), limit: "9", sort });
     if (search) qs.set("search", search);
+    if (location) qs.set("location", location);
     if (category) qs.set("category", category);
     if (rentalType) qs.set("rentalType", rentalType);
     if (availability) qs.set("availability", availability);
@@ -37,9 +39,9 @@ function Explorer() {
       .catch(() => { if (!cancelled) { setItems([]); setTotal(0); } })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [page, search, category, rentalType, availability, minPrice, maxPrice, sort]);
+  }, [page, search, location, category, rentalType, availability, minPrice, maxPrice, sort]);
 
-  const reset = () => { setLoading(true); setSearch(""); setCategory(""); setRentalType(""); setAvailability(""); setMinPrice(""); setMaxPrice(""); setSort("recent"); setPage(1); };
+  const reset = () => { setLoading(true); setSearch(""); setLocation(""); setCategory(""); setRentalType(""); setAvailability(""); setMinPrice(""); setMaxPrice(""); setSort("recent"); setPage(1); };
   const inputCls = "h-11 w-full rounded-xl border border-input bg-white px-3.5 text-sm text-forest outline-none transition-shadow focus:ring-2 focus:ring-brand/50 dark:bg-transparent dark:text-white";
   const upd = (fn: (v: string) => void) => (v: string) => { fn(v); setPage(1); setLoading(true); };
 
@@ -51,8 +53,9 @@ function Explorer() {
       <div className="mt-8 grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft md:grid-cols-4">
         <label className="relative md:col-span-2">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input value={search} onChange={e => upd(setSearch)(e.target.value)} placeholder="Search by name or location…" className={`${inputCls} pl-9`} aria-label="Search equipment" />
+          <input value={search} onChange={e => upd(setSearch)(e.target.value)} placeholder="Search by name or category…" className={`${inputCls} pl-9`} aria-label="Search equipment" />
         </label>
+        <input value={location} onChange={e => upd(setLocation)(e.target.value)} placeholder="Location…" className={inputCls} aria-label="Filter by location" />
         <select value={category} onChange={e => upd(setCategory)(e.target.value)} className={inputCls} aria-label="Category">
           <option value="">All Categories</option>
           {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}

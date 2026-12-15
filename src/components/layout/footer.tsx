@@ -22,6 +22,11 @@ export default function Footer() {
               <p className="flex items-center gap-2"><Phone size={15} className="text-brand" /> +880 1700-000000</p>
               <p className="flex items-center gap-2"><Mail size={15} className="text-brand" /> hello@rentequip.example</p>
             </div>
+            <div className="mt-5 flex items-center gap-3">
+              <a href="https://x.com" target="_blank" rel="noreferrer" aria-label="RentEquip on X" className="grid size-9 place-items-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-brand hover:text-brand">
+                <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+              </a>
+            </div>
           </div>
           {COLUMNS.map(col => (
             <div key={col.title} className="lg:col-span-2">

@@ -67,7 +67,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-28 pb-16 sm:px-6 lg:px-8 lg:pt-36">
+    <div className="w-full px-4 pt-28 pb-16 sm:px-6 lg:px-8 lg:pt-36">
       <div className="mb-6 flex items-center justify-between gap-4">
         <div><h1 className="heading-caps text-2xl text-forest dark:text-white sm:text-3xl">{title}</h1><p className="text-sm text-muted-foreground">Signed in as {role}</p></div>
         <button onClick={() => setOpen(v => !v)} className="grid size-10 place-items-center rounded-full border border-border text-forest dark:text-white lg:hidden" aria-label="Toggle dashboard menu">{open ? <X className="size-5" /> : <Menu className="size-5" />}</button>

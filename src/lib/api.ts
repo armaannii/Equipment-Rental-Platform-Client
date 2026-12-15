@@ -16,14 +16,15 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}, auth 
 
 export const fmtDate = (d?: string) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "-");
 /**
- * Shared currency formatter — Bangladeshi Taka (BDT).
- * Uses en-BD digit grouping with the ৳ symbol, e.g. ৳1,500.00.
- * This is the ONLY place currency formatting is defined; use it everywhere
- * instead of hardcoding symbols or toLocaleString options.
+ * Shared currency formatter — US dollars (USD).
+ * Stripe Checkout charges USD (see server `currency: "usd"`), so the UI
+ * MUST display USD too — displaying ৳ while charging $ would charge the
+ * same numeric amount in dollars. This is the ONLY place currency
+ * formatting is defined; use it everywhere instead of hardcoding symbols.
  */
-const bdtNumber = new Intl.NumberFormat("en-BD", {
+const usdNumber = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
-export const money = (n?: number) => `৳${bdtNumber.format(Number(n || 0))}`;
+export const money = (n?: number) => `$${usdNumber.format(Number(n || 0))}`;
 export const formatCurrency = money;
