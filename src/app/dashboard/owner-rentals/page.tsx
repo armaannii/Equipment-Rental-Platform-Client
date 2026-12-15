@@ -3,17 +3,34 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { apiFetch, fmtDate, money } from "@/lib/api";
 import type { Booking } from "@/lib/type";
-import { Badge, Empty, TableWrap, thCls, tdCls, btnSm } from "@/components/dashboard/shared";
+import { Badge, Empty, TableWrap, thCls, tdCls, btnSm, btnDanger } from "@/components/dashboard/shared";
 import Skeleton from "@/components/ui/skeleton";
 
 export default function OwnerRentals() {
   const [rows, setRows] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const load = () => apiFetch<Booking[]>("/bookings/owner").then(setRows).catch(() => setRows([])).finally(() => setLoading(false));
   useEffect(() => { load(); }, []);
-  async function transition(id: string, status: string) {
-    try { await apiFetch(`/bookings/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }); toast.success(`Rental ${status}`); load(); }
+  async function transition(b: Booking, status: string) {
+    if (status === "rejected") {
+      const msg = b.paymentStatus === "paid"
+        ? "Reject this paid booking? The payment has already been received — a refund must be processed manually in Stripe."
+        : "Reject this booking request?";
+      if (!confirm(msg)) return;
+    }
+    setBusyId(b._id);
+    try {
+      await apiFetch(`/bookings/${b._id}/status`, { method: "PATCH", body: JSON.stringify({ status }) });
+      toast.success(
+        status === "confirmed" ? "Booking confirmed"
+        : status === "rejected" ? "Booking rejected"
+        : `Rental ${status}`,
+      );
+      load();
+    }
     catch (e) { toast.error(e instanceof Error ? e.message : "Update failed"); }
+    finally { setBusyId(null); }
   }
   if (loading) return <Skeleton className="h-64 w-full" />;
   if (!rows.length) return <Empty title="No rentals on your equipment yet" text="Bookings for your approved listings will appear here." />;
@@ -27,9 +44,16 @@ export default function OwnerRentals() {
           <td className={tdCls}>{b.quantity}</td><td className={tdCls}>{money(b.totalAmount)}</td>
           <td className={tdCls}><Badge value={b.paymentStatus} /></td><td className={tdCls}><Badge value={b.status} /></td>
           <td className={tdCls}><div className="flex flex-wrap gap-2">
-            {b.status === "confirmed" && <button onClick={() => transition(b._id, "active")} className={btnSm}>Start Rental</button>}
-            {b.status === "active" && <button onClick={() => transition(b._id, "completed")} className={btnSm}>Complete</button>}
-            {!["confirmed", "active"].includes(b.status) && <span className="text-xs text-muted-foreground">—</span>}
+            {b.status === "pending_approval" && <>
+              <button onClick={() => transition(b, "confirmed")} disabled={busyId === b._id} className={btnSm}>Confirm Booking</button>
+              <button onClick={() => transition(b, "rejected")} disabled={busyId === b._id} className={btnDanger}>Reject</button>
+            </>}
+            {b.status === "pending_payment" && (
+              <button onClick={() => transition(b, "rejected")} disabled={busyId === b._id} className={btnDanger}>Reject</button>
+            )}
+            {b.status === "confirmed" && <button onClick={() => transition(b, "active")} disabled={busyId === b._id} className={btnSm}>Start Rental</button>}
+            {b.status === "active" && <button onClick={() => transition(b, "completed")} disabled={busyId === b._id} className={btnSm}>Complete</button>}
+            {!["pending_approval", "pending_payment", "confirmed", "active"].includes(b.status) && <span className="text-xs text-muted-foreground">—</span>}
           </div></td>
         </tr>))}
       </tbody></TableWrap>

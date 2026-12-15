@@ -36,22 +36,27 @@ export function MonthlyChart({ data }: { data?: Array<{ month: string; bookings:
   );
 }
 
+const BADGE_LABELS: Record<string, string> = {
+  pending_payment: "Pending Payment",
+  pending_approval: "Pending Approval",
+};
+
 export function Badge({ value }: { value?: string }) {
   const v = (value || "").toLowerCase();
   const cls = v === "paid" || v === "approved" || v === "confirmed" || v === "completed" || v === "active"
     ? "bg-brand text-forest"
-    : v === "pending" || v === "pending_payment"
+    : v === "pending" || v === "pending_payment" || v === "pending_approval"
     ? "bg-amber-300 text-forest"
     : v === "rejected" || v === "cancelled" || v === "failed" || v === "expired"
     ? "bg-red-500 text-white"
     : "bg-mist text-forest dark:bg-muted dark:text-white";
-  return <span className={cn("inline-block px-2 py-0.5 font-display text-[10px] font-bold uppercase", cls)}>{value || "—"}</span>;
+  return <span className={cn("inline-block px-2 py-0.5 font-display text-[10px] font-bold uppercase", cls)}>{BADGE_LABELS[v] || value || "—"}</span>;
 }
 
 export const inputCls = "h-11 w-full rounded-xl border border-input bg-white px-3.5 text-sm text-forest outline-none focus:ring-2 focus:ring-brand/50 dark:bg-transparent dark:text-white";
 export const lblCls = "font-display text-[13px] font-bold text-forest dark:text-white";
-export const btnSm = "rounded-full bg-forest px-3.5 py-1.5 font-display text-[11px] font-bold uppercase text-white transition-colors hover:bg-brand hover:text-forest disabled:opacity-50 dark:bg-white dark:text-forest dark:hover:bg-brand";
-export const btnDanger = "rounded-full border border-red-200 px-3.5 py-1.5 font-display text-[11px] font-bold uppercase text-red-600 transition-colors hover:bg-red-500 hover:text-white disabled:opacity-50 dark:border-red-900";
+export const btnSm = "rounded-full bg-forest px-3.5 py-1.5 font-display text-[11px] font-bold uppercase text-white transition-colors hover:bg-brand hover:text-forest disabled:opacity-50 disabled:pointer-events-none dark:bg-white dark:text-forest dark:hover:bg-brand";
+export const btnDanger = "rounded-full border border-red-200 px-3.5 py-1.5 font-display text-[11px] font-bold uppercase text-red-600 transition-colors hover:bg-red-500 hover:text-white disabled:opacity-50 disabled:pointer-events-none dark:border-red-900";
 
 export function Empty({ title, text }: { title: string; text: string }) {
   return <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center"><p className="font-display text-lg font-bold text-forest dark:text-brand">{title}</p><p className="mt-1 text-sm text-muted-foreground">{text}</p></div>;
