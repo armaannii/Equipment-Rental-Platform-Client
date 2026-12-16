@@ -41,6 +41,7 @@ export default function AdminPayments() {
             "Amount",
             "Currency",
             "Status",
+            "Refund",
             "Date",
           ].map((h) => (
             <th key={h} className={thCls}>
@@ -67,10 +68,20 @@ export default function AdminPayments() {
                 {p.paymentIntentId || "—"}
               </span>
             </td>
-            <td className={tdCls}>{money(p.amount)}</td>
+            <td className={tdCls}>{money(p.amount, p.currency)}</td>
             <td className={tdCls}>{(p.currency || "bdt").toUpperCase()}</td>
             <td className={tdCls}>
               <Badge value={p.status} />
+            </td>
+            <td className={tdCls}>
+              {p.refundStatus ? (
+                <>
+                  <Badge value={p.refundStatus === "succeeded" ? "refunded" : p.refundStatus === "pending" ? "refund_pending" : "failed"} />
+                  {p.refundId && <span className="mt-1 block max-w-[160px] truncate font-mono text-[10px] text-muted-foreground" title={p.refundId}>{p.refundId}</span>}
+                </>
+              ) : (
+                <span className="text-muted-foreground">—</span>
+              )}
             </td>
             <td className={tdCls}>{fmtDate(p.createdAt)}</td>
           </tr>

@@ -39,17 +39,21 @@ export function MonthlyChart({ data }: { data?: Array<{ month: string; bookings:
 const BADGE_LABELS: Record<string, string> = {
   pending_payment: "Pending Payment",
   pending_approval: "Pending Approval",
+  refund_pending: "Refund Processing",
+  refunded: "Refunded",
 };
 
 export function Badge({ value }: { value?: string }) {
   const v = (value || "").toLowerCase();
   const cls = v === "paid" || v === "approved" || v === "confirmed" || v === "completed" || v === "active"
     ? "bg-brand text-forest"
-    : v === "pending" || v === "pending_payment" || v === "pending_approval"
+    : v === "pending" || v === "pending_payment" || v === "pending_approval" || v === "refund_pending"
     ? "bg-amber-300 text-forest"
     : v === "rejected" || v === "cancelled" || v === "failed" || v === "expired"
     ? "bg-red-500 text-white"
-    : "bg-mist text-forest dark:bg-muted dark:text-white";
+    : v === "refunded"
+      ? "bg-mist text-forest dark:bg-muted dark:text-white"
+      : "bg-mist text-forest dark:bg-muted dark:text-white";
   return <span className={cn("inline-block px-2 py-0.5 font-display text-[10px] font-bold uppercase", cls)}>{BADGE_LABELS[v] || value || "—"}</span>;
 }
 

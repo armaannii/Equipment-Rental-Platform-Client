@@ -16,10 +16,28 @@ export default function MyRentals() {
   const [receiptBooking, setReceiptBooking] = useState<Booking | null>(null);
   const load = () => apiFetch<Booking[]>("/bookings/my").then(setRows).catch(() => setRows([])).finally(() => setLoading(false));
   useEffect(() => { load(); }, []);
-  async function cancel(id: string) {
-    if (!confirm("Cancel this unpaid booking reservation?")) return;
-    try { await apiFetch(`/bookings/${id}/status`, { method: "PATCH", body: JSON.stringify({ status: "cancelled" }) }); toast.success("Booking cancelled"); load(); }
+  async function cancel(b: Booking) {
+    const msg = b.paymentStatus === "paid"
+      ? "Cancel this booking? Your payment will be refunded automatically through Stripe."
+      : "Cancel this unpaid booking reservation?";
+    if (!confirm(msg)) return;
+    try {
+      const res = await apiFetch<{ refundStatus?: string | null }>(`/bookings/${b._id}/status`, { method: "PATCH", body: JSON.stringify({ status: "cancelled" }) });
+      toast.success(
+        res.refundStatus === "succeeded" ? "Booking cancelled — refund completed via Stripe"
+        : res.refundStatus === "pending" ? "Booking cancelled — refund processing via Stripe"
+        : "Booking cancelled",
+      );
+      load();
+    }
     catch (e) { toast.error(e instanceof Error ? e.message : "Cancellation failed"); }
+  }
+  function confirmDeadline(b: Booking): string | null {
+    if (b.status !== "pending_approval") return null;
+    const paidMs = b.paidAt ? new Date(b.paidAt).getTime() : new Date(b.createdAt || "").getTime();
+    const deadline = Math.min(paidMs + 24 * 3600 * 1000, new Date(b.startDate).getTime());
+    if (!Number.isFinite(deadline)) return null;
+    return new Date(deadline).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   }
   async function openReceipt(b: Booking) {
     setReceiptBooking(b);
@@ -42,10 +60,18 @@ export default function MyRentals() {
             <td className={tdCls}><Link href={`/equipment/${b.equipmentId}`} className="font-bold hover:text-brand">{b.equipmentName || "Equipment"}</Link></td>
             <td className={tdCls}>{fmtDate(b.startDate)}</td><td className={tdCls}>{fmtDate(b.endDate)}</td>
             <td className={tdCls}>{fmtDate(b.createdAt)}</td><td className={tdCls}>{money(b.totalAmount)}</td>
-            <td className={tdCls}><Badge value={b.paymentStatus} /></td><td className={tdCls}><Badge value={b.status} /></td>
+            <td className={tdCls}><Badge value={b.paymentStatus} /></td>
+            <td className={tdCls}>
+              <Badge value={b.status} />
+              {confirmDeadline(b) && (
+                <span className="mt-1 block text-[11px] leading-snug text-muted-foreground">
+                  Awaiting owner confirmation — confirm by {confirmDeadline(b)}, or your booking will be automatically cancelled and refunded.
+                </span>
+              )}
+            </td>
             <td className={tdCls}>
               <div className="flex flex-wrap gap-2">
-                {b.status === "pending_payment" && <button onClick={() => cancel(b._id)} className={btnSm}>Cancel</button>}
+                {["pending_payment", "pending_approval"].includes(b.status) && <button onClick={() => cancel(b)} className={btnSm}>Cancel</button>}
                 {b.paymentStatus === "paid" && b.status !== "rejected" && b.status !== "cancelled" && (
                   <button onClick={() => openReceipt(b)} className={btnSm}>Receipt</button>
                 )}

@@ -68,9 +68,13 @@ function Inner() {
         if (s.paymentStatus === "paid" && s.bookingStatus !== "rejected" && s.bookingStatus !== "cancelled") {
           const rec = await apiFetch<PaymentReceipt>(`/payments/receipt/${s.bookingId}`).catch(() => null);
           if (cancelled) return;
-          setReceipt(rec);
-          setView("paid");
-          return;
+          if (rec) {
+            setReceipt(rec);
+            setView("paid");
+            return;
+          }
+          // Paid but receipt fetch failed transiently — keep polling (below)
+          // rather than stopping on a receipt-less success screen.
         }
         if (s.bookingStatus === "rejected") { setView("rejected"); return; }
         if (s.bookingStatus === "cancelled") { setView("cancelled"); return; }

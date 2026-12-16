@@ -52,6 +52,7 @@ export interface Booking {
   contactNumber?: string;
   deliveryAddress?: string;
   notes?: string;
+  paidAt?: string;
   createdAt?: string;
 }
 
@@ -65,6 +66,10 @@ export interface Payment {
   amount: number;
   currency?: string;
   status: string;
+  refundId?: string;
+  refundStatus?: string;
+  refundedAt?: string;
+  refundReason?: string;
   createdAt?: string;
 }
 

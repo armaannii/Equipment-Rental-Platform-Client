@@ -66,7 +66,7 @@ footer{margin-top:28px;color:#63707f;font-size:12px}
 <h1>Payment Receipt</h1>
 <p class="muted">Equipment: ${esc(r.equipmentName)}</p>
 <table>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td><strong>${esc(v)}</strong></td></tr>`).join("")}
-<tr class="total"><td>Total Amount Paid</td><td>${esc(money(r.totalAmount))} (${esc(r.currency.toUpperCase())})</td></tr></table>
+<tr class="total"><td>Total Amount Paid</td><td>${esc(money(r.totalAmount, r.currency))} (${esc(r.currency.toUpperCase())})</td></tr></table>
 <footer>Thank you for renting with RentEquip. This receipt was generated from your verified Stripe payment record. Booking status: ${esc(r.bookingStatus)}.</footer>
 </body></html>`;
   const blob = new Blob([html], { type: "text/html;charset=utf-8" });
@@ -173,7 +173,7 @@ export default function PaymentReceipt({ receipt }: { receipt: Receipt }) {
           </span>
           <span className="text-right">
             <span className="font-display text-2xl font-black text-forest dark:text-brand">
-              {money(r.totalAmount)}
+              {money(r.totalAmount, r.currency)}
             </span>{" "}
             <span className="text-sm font-bold text-muted-foreground">
               ({r.currency.toUpperCase()})

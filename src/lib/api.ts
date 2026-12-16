@@ -37,12 +37,20 @@ export const fmtDate = (d?: string) =>
     : "-";
 
 
-// BDT is the charge currency (server Stripe `currency: "bdt"`, exponent 2),
-// so display and charge always match. Only place currency format is defined.
+// Current charge currency is BDT (server Stripe `currency: "bdt"`, exponent 2).
+// Legacy USD records are formatted as USD when their currency is passed, so
+// historical amounts are never mislabeled. Only place currency format is defined.
 const bdtNumber = new Intl.NumberFormat("en-BD", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
+const usdNumber = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
-export const money = (n?: number) => `৳${bdtNumber.format(Number(n || 0))}`;
+export const money = (n?: number, currency = "bdt") =>
+  currency?.toLowerCase() === "usd"
+    ? `$${usdNumber.format(Number(n || 0))}`
+    : `৳${bdtNumber.format(Number(n || 0))}`;
 export const formatCurrency = money;

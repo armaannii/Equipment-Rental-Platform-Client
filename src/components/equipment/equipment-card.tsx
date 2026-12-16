@@ -38,7 +38,7 @@ export default function EquipmentCard({ item }: { item: Equipment }) {
               inStock ? "bg-emerald-400" : "bg-white",
             )}
           />
-          {inStock ? `${item.availableQuantity} available` : "Out of stock"}
+          {inStock ? `${item.availableQuantity} units` : "Out of stock"}
         </span>
       </div>
       <div className="flex flex-1 flex-col p-5">

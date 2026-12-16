@@ -15,16 +15,19 @@ export default function OwnerRentals() {
   async function transition(b: Booking, status: string) {
     if (status === "rejected") {
       const msg = b.paymentStatus === "paid"
-        ? "Reject this paid booking? The payment has already been received — a refund must be processed manually in Stripe."
+        ? "Reject this paid booking? The payment will be refunded automatically through Stripe."
         : "Reject this booking request?";
       if (!confirm(msg)) return;
     }
     setBusyId(b._id);
     try {
-      await apiFetch(`/bookings/${b._id}/status`, { method: "PATCH", body: JSON.stringify({ status }) });
+      const res = await apiFetch<{ refundStatus?: string | null }>(`/bookings/${b._id}/status`, { method: "PATCH", body: JSON.stringify({ status }) });
       toast.success(
         status === "confirmed" ? "Booking confirmed"
-        : status === "rejected" ? "Booking rejected"
+        : status === "rejected"
+          ? res.refundStatus === "succeeded" ? "Booking rejected — refund completed via Stripe"
+          : res.refundStatus === "pending" ? "Booking rejected — refund processing via Stripe"
+          : "Booking rejected"
         : `Rental ${status}`,
       );
       load();
