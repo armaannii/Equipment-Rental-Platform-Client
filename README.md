@@ -195,7 +195,7 @@ DB_NAME=Rental_Platform_DB
 BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=http://localhost:3000
 NEXT_PUBLIC_SERVER_URL=http://localhost:5000  # Express API server
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...   # pilot: TEST MODE ONLY (no real charges); secret key lives only in the server .env
 GOOGLE_CLIENT_ID= / GOOGLE_CLIENT_SECRET=
 GITHUB_CLIENT_ID= / GITHUB_CLIENT_SECRET=
 ```
@@ -209,6 +209,14 @@ Set `BETTER_AUTH_URL`, `NEXT_PUBLIC_SERVER_URL`, and
 `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` to the live values, register the live
 domain as an OAuth callback in Google/GitHub, point Stripe webhooks at the
 live server, and replace the **Live URL** TODO at the top of this file.
+
+**Pilot/testing:** keep every Stripe key in test mode (`pk_test_…` / `sk_test_…` +
+test-mode `whsec_…`); locally forward webhooks with
+`stripe listen --forward-to localhost:5000/payments/webhook` and test with card
+`4242 4242 4242 4242` (any future expiry/CVC) — no real money is charged. For
+launch, swap all three values to their live counterparts at the same time
+(server `STRIPE_SECRET_KEY`/`STRIPE_WEBHOOK_SECRET` + client publishable key),
+remove the test-card hint in the booking modal, and redeploy — no code changes.
 
 ## Notes
 - This repo is the **client only** — the sole API route is

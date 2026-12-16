@@ -48,9 +48,11 @@ export default function OwnerRentals() {
               <button onClick={() => transition(b, "confirmed")} disabled={busyId === b._id} className={btnSm}>Confirm Booking</button>
               <button onClick={() => transition(b, "rejected")} disabled={busyId === b._id} className={btnDanger}>Reject</button>
             </>}
-            {b.status === "pending_payment" && (
+            {b.status === "pending_payment" && <>
+              <button disabled title="Waiting for payment verification — a booking can only be confirmed after Stripe payment is verified by webhook" className={btnSm}>Confirm Booking</button>
               <button onClick={() => transition(b, "rejected")} disabled={busyId === b._id} className={btnDanger}>Reject</button>
-            )}
+              <span className="basis-full text-[11px] text-muted-foreground">Waiting for payment verification…</span>
+            </>}
             {b.status === "confirmed" && <button onClick={() => transition(b, "active")} disabled={busyId === b._id} className={btnSm}>Start Rental</button>}
             {b.status === "active" && <button onClick={() => transition(b, "completed")} disabled={busyId === b._id} className={btnSm}>Complete</button>}
             {!["pending_approval", "pending_payment", "confirmed", "active"].includes(b.status) && <span className="text-xs text-muted-foreground">—</span>}

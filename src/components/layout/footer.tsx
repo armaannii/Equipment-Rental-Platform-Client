@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Mail, MapPin, Phone, Wrench } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
+import Logo from "./logo";
 const COLUMNS = [
   {
     title: "Explore",
@@ -34,13 +35,8 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <Link href="/" className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-xl bg-brand text-forest">
-                <Wrench className="size-5" strokeWidth={2.4} />
-              </span>
-              <span className="font-display text-lg font-black tracking-tight">
-                Rent<span className="text-brand">Equip</span>
-              </span>
+            <Link href="/" className="text-white">
+              <Logo />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/65">
               The marketplace to rent construction, photography, vehicle,

@@ -65,6 +65,10 @@ export default function BookingModal({ equipment, onClose }: { equipment: Equipm
           )}
           {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700 dark:border-red-900 dark:bg-red-950/40">{error}</p>}
           <button disabled={submitting} className="w-full rounded-full bg-brand py-3.5 font-display text-sm font-bold text-forest shadow-sm transition-colors hover:bg-forest hover:text-white disabled:opacity-60 dark:hover:bg-white dark:hover:text-forest">{submitting ? "Creating secure checkout…" : "Proceed to payment"}</button>
+          <p className="text-center text-xs leading-relaxed text-muted-foreground">
+            Pilot build — Stripe <span className="font-semibold text-forest dark:text-white">test mode</span>. Use card{" "}
+            <span className="font-semibold tracking-wide text-forest dark:text-white">4242 4242 4242 4242</span>, any future expiry &amp; any 3-digit CVC. No real charge.
+          </p>
         </form>
       </div>
     </div>

@@ -1,59 +1,145 @@
 "use client";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { CheckCircle2, Loader2, XCircle } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { CheckCircle2, Loader2, XCircle, ShieldCheck } from "lucide-react";
 import toast from "react-hot-toast";
+import { apiFetch, fmtDate, money } from "@/lib/api";
+import type { Booking } from "@/lib/type";
 import { buttonStyles } from "@/lib/ui";
 import { cn } from "cn";
 
-const REDIRECT_DELAY_MS = 2000;
+type State = "verifying" | "paid" | "pending" | "error";
 
 function Inner() {
   const params = useSearchParams();
-  const router = useRouter();
   const sessionId = params.get("session_id");
+  const [booking, setBooking] = useState<Booking | null>(null);
+  const [state, setState] = useState<State>(sessionId ? "verifying" : "error");
+  const toastedRef = useRef(false);
 
   useEffect(() => {
     if (!sessionId) return;
-    // Fixed toast id de-duplicates under StrictMode double-mounts; the
-    // cleanup below clears the pending redirect so each mount reschedules it.
 
-    // The booking is NOT confirmed yet — that happens only when Stripe's
-    // webhook verifies payment server-side. Tell the user payment succeeded
-    // and the booking is being processed, then send them to My Rentals to
-    // watch the status settle (pending_payment -> confirmed/paid).
-    toast.success(
-      "Payment successful! Your booking is being processed — it will be confirmed once your payment is verified through the Stripe webhook.",
-      { id: "payment-success", duration: 5000 },
-    );
+    // Let the user know right away that payment succeeded and the booking is
+    // being processed. It is only marked paid/confirmed server-side once
+    // Stripe's signed webhook has been verified (see polling below) — the
+    // toast/polling here never marks anything paid by themselves.
+    if (!toastedRef.current) {
+      toastedRef.current = true;
+      toast.success(
+        "Payment successful! Your booking is being processed — it will be confirmed once your payment is verified through the Stripe webhook.",
+        { id: "payment-success", duration: 5000 },
+      );
+    }
 
-    const timer = setTimeout(() => {
-      router.replace("/dashboard/my-rentals");
-    }, REDIRECT_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [sessionId, router]);
+    let cancelled = false;
+    let tries = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      try {
+        const rows = await apiFetch<Booking[]>("/bookings/my");
+        if (cancelled) return;
+        const found = rows.find(
+          (b) => (b as unknown as { stripeCheckoutSessionId?: string }).stripeCheckoutSessionId === sessionId,
+        );
+        if (found) {
+          setBooking(found);
+          if (found.paymentStatus === "paid") {
+            setState("paid");
+            return;
+          }
+        }
+      } catch {
+        /* retry until timeout */
+      }
+      if (cancelled) return;
+      if (++tries < 12) {
+        timer = setTimeout(poll, 2500);
+      } else {
+        setState((s) => (s === "verifying" ? "pending" : s));
+      }
+    };
+    poll();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [sessionId]);
+
+  const detailRow = (label: string, value: React.ReactNode) => (
+    <div className="flex items-center justify-between gap-4 py-2.5">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="text-right font-semibold text-forest dark:text-white">{value}</dd>
+    </div>
+  );
 
   return (
     <section className="mx-auto max-w-xl px-4 pt-40 pb-24 text-center">
-      {sessionId ? (
+      {state === "verifying" && (
         <>
-          <CheckCircle2 className="mx-auto size-14 text-brand" />
-          <h1 className="heading-caps mt-4 text-3xl text-forest dark:text-brand">Payment Successful</h1>
+          <Loader2 className="mx-auto size-12 animate-spin text-brand" />
+          <h1 className="mt-4 font-display text-2xl font-bold text-forest dark:text-white">Verifying Payment with Stripe…</h1>
+          <p className="mt-2 text-muted-foreground">
+            Please wait while we confirm your transaction and reserve your equipment.
+          </p>
+        </>
+      )}
+
+      {state === "paid" && booking && (
+        <>
+          <CheckCircle2 className="mx-auto size-14 text-emerald-500" />
+          <p className="mt-4 text-[11px] font-bold tracking-[0.2em] text-emerald-600 uppercase dark:text-emerald-400">
+            Payment Confirmed
+          </p>
+          <h1 className="heading-caps mt-2 text-3xl text-forest dark:text-brand">Booking Reserved Successfully!</h1>
           <p className="mt-3 leading-relaxed text-muted-foreground">
-            Your booking is being processed. It will be confirmed once your payment
-            is verified through the Stripe webhook — you can track it in My Rentals.
+            Your payment has been processed and equipment reserved. The owner will confirm and prepare your order.
           </p>
-          <p className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground" role="status">
-            <Loader2 className="size-4 animate-spin text-brand" /> Redirecting to My Rentals…
+          <dl className="mt-6 divide-y divide-border rounded-2xl border border-border bg-card px-5 py-2 text-left shadow-soft dark:divide-white/10 dark:border-white/10">
+            <div className="flex items-center justify-between gap-4 py-2.5">
+              <dt className="text-sm text-muted-foreground">Booking ID</dt>
+              <dd className="max-w-[60%] font-mono text-xs font-semibold break-all text-forest dark:text-white">{booking._id}</dd>
+            </div>
+            {detailRow("Equipment", booking.equipmentName || "Equipment")}
+            {detailRow("Rental Duration", `${fmtDate(booking.startDate)} → ${fmtDate(booking.endDate)}`)}
+            {detailRow("Quantity Reserved", `${booking.quantity} unit${booking.quantity === 1 ? "" : "s"}`)}
+            {detailRow(
+              "Payment Status",
+              <span className="font-bold text-emerald-600 uppercase dark:text-emerald-400">Paid via Stripe</span>,
+            )}
+            {detailRow("Booking Status", booking.status === "pending_approval" ? "Pending owner confirmation" : booking.status)}
+            <div className="flex items-center justify-between gap-4 py-2.5">
+              <dt className="text-sm text-muted-foreground">Total Paid</dt>
+              <dd className="font-display text-lg font-black text-forest dark:text-brand">{money(booking.totalAmount)}</dd>
+            </div>
+          </dl>
+          <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ShieldCheck className="size-3.5 text-emerald-500" /> Guaranteed rental booking backed by RentEquip customer protection
           </p>
-          <div>
-            <Link href="/dashboard/my-rentals" className={cn(buttonStyles("primary"), "mt-6 inline-flex")}>
-              View My Rentals
-            </Link>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href="/dashboard/my-rentals" className={cn(buttonStyles("primary"))}>Go to My Rentals</Link>
+            <Link href="/equipment" className={cn(buttonStyles("outline"))}>Browse More Equipment</Link>
           </div>
         </>
-      ) : (
+      )}
+
+      {state === "pending" && (
+        <>
+          <Loader2 className="mx-auto size-12 text-brand" />
+          <h1 className="mt-4 font-display text-2xl font-bold text-forest dark:text-white">Payment received — still verifying</h1>
+          <p className="mt-2 leading-relaxed text-muted-foreground">
+            Stripe&apos;s webhook hasn&apos;t confirmed your payment yet. Your booking will update automatically
+            once it&apos;s verified — check My Rentals shortly.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href="/dashboard/my-rentals" className={cn(buttonStyles("primary"))}>Go to My Rentals</Link>
+            <Link href="/equipment" className={cn(buttonStyles("outline"))}>Browse More Equipment</Link>
+          </div>
+        </>
+      )}
+
+      {state === "error" && (
         <>
           <XCircle className="mx-auto size-14 text-red-500" />
           <h1 className="mt-4 font-display text-2xl font-bold text-forest dark:text-white">Could not verify payment</h1>
