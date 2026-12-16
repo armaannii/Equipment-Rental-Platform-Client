@@ -176,6 +176,24 @@
   transform: none;
 }
 
+/* Payment receipt printing: only the receipt prints, nothing else */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #payment-receipt-print,
+  #payment-receipt-print * {
+    visibility: visible !important;
+  }
+  #payment-receipt-print {
+    position: absolute !important;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -23,7 +23,7 @@ export function MonthlyChart({ data }: { data?: Array<{ month: string; bookings:
         {data.map(d => (
           <div key={d.month} className="flex flex-1 flex-col items-center gap-1.5">
             <span className="text-[10px] font-bold text-forest dark:text-brand">{d.bookings}</span>
-            <div className="w-full bg-brand transition-all" style={{ height: `${Math.max(4, (d.bookings / maxB) * 110)}px`, border: "2px solid var(--forest)" }} title={`${d.month}: ${d.bookings} bookings, $${d.revenue}`} />
+            <div className="w-full bg-brand transition-all" style={{ height: `${Math.max(4, (d.bookings / maxB) * 110)}px`, border: "2px solid var(--forest)" }} title={`${d.month}: ${d.bookings} bookings, ${money(d.revenue)}`} />
             <span className="text-[10px] text-muted-foreground">{d.month}</span>
           </div>
         ))}

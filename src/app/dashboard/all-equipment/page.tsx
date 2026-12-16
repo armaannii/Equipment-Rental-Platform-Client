@@ -84,7 +84,7 @@ export default function AdminEquipment() {
             <label className="block"><span className={lblCls}>Category</span><select value={editing.category} onChange={setE("category")} className={inputCls}>{CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></label>
             <label className="block"><span className={lblCls}>Location</span><input value={editing.location || ""} onChange={setE("location")} className={inputCls} /></label>
             <label className="block"><span className={lblCls}>Rental Type</span><select value={editing.rentalType || "Daily"} onChange={setE("rentalType")} className={inputCls}>{RENTAL_TYPES.map(c => <option key={c}>{c}</option>)}</select></label>
-            <label className="block"><span className={lblCls}>Rental Price ($)</span><input type="number" min="0" value={editing.rentalPrice} onChange={setE("rentalPrice")} className={inputCls} /></label>
+            <label className="block"><span className={lblCls}>Rental Price (৳)</span><input type="number" min="0" value={editing.rentalPrice} onChange={setE("rentalPrice")} className={inputCls} /></label>
             <label className="block"><span className={lblCls}>Available Quantity</span><input type="number" min="0" value={editing.availableQuantity} onChange={setE("availableQuantity")} className={inputCls} /></label>
             <label className="block"><span className={lblCls}>Condition</span><input value={editing.condition || ""} onChange={setE("condition")} className={inputCls} /></label>
             <label className="block"><span className={lblCls}>Brand</span><input value={editing.brand || ""} onChange={setE("brand")} className={inputCls} /></label>

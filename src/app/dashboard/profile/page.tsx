@@ -31,7 +31,7 @@ export default function ProfilePage() {
         setMe(u);
         setForm({ name: u.name || "", image: u.image || "", phone: u.phone || "", address: u.address || "" });
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false));
   }, []);
 

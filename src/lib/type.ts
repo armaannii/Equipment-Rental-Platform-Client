@@ -68,6 +68,31 @@ export interface Payment {
   createdAt?: string;
 }
 
+export interface PaymentReceipt {
+  receiptId: string;
+  bookingId: string;
+  paymentId: string;
+  equipmentName: string;
+  equipmentImage: string;
+  customerName: string;
+  customerEmail: string;
+  contactNumber: string;
+  deliveryAddress: string;
+  startDate: string;
+  endDate: string;
+  rentalDays: number | null;
+  rentalType: string;
+  quantity: number;
+  paymentDate: string;
+  paymentMethod: string;
+  transactionId: string;
+  paymentIntentId: string;
+  totalAmount: number;
+  currency: string;
+  paymentStatus: string;
+  bookingStatus: string;
+}
+
 /** Legacy event type kept for backward compatibility with preserved code. */
 export type Event = {
   _id: string; title: string; category: string; description?: string; date: string;

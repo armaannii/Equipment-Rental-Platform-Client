@@ -37,10 +37,12 @@ export const fmtDate = (d?: string) =>
     : "-";
 
 
-const usdNumber = new Intl.NumberFormat("en-US", {
+// BDT is the charge currency (server Stripe `currency: "bdt"`, exponent 2),
+// so display and charge always match. Only place currency format is defined.
+const bdtNumber = new Intl.NumberFormat("en-BD", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
 
-export const money = (n?: number) => `$${usdNumber.format(Number(n || 0))}`;
+export const money = (n?: number) => `৳${bdtNumber.format(Number(n || 0))}`;
 export const formatCurrency = money;
